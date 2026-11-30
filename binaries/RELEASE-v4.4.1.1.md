@@ -1,6 +1,6 @@
 # HeishaMon fork v4.4.1.1
 
-Release from the **Overview** branch of `kretzp/HeishaMon`. The `main` branch is unchanged.
+Release from the **Overview** branch of `kretzp/HeishaMon`, merged into **main** and published as a normal release.
 
 ## Changes
 
@@ -17,11 +17,11 @@ Release from the **Overview** branch of `kretzp/HeishaMon`. The `main` branch is
 
 Use the matching `.md5` file for the MD5 field on the Firmware Update page. Select the correct board variant, upload the normal `.bin`, and keep power connected until the update and restart finish. Bootloader, partition and merged-flash images are not needed for this web update.
 
-The versioned files and their MD5 sums are also committed under `binaries/model-type-small/` and `binaries/model-type-large/` on **Overview**. The filenames containing `-Release-<md5>` are the original CI build assets; their content is identical to the corresponding versioned binary.
+The versioned files and their MD5 sums are also committed under `binaries/model-type-small/` and `binaries/model-type-large/` on **main**. The filenames containing `-Release-<md5>` are the original CI build assets; their content is identical to the corresponding versioned binary.
 
 ## Scope and verification
 
-Both board variants compile successfully. The feature was validated with 35 browser checks and 48 rules regression scenarios. Physical-board smoke testing has not been performed. Since `main` is unchanged, the existing automatic latest-release lookup at `main/binaries` may still report v4.4.1; the installed device version is v4.4.1.1.
+Both board variants compile successfully. The feature was validated with 35 browser checks and 48 rules regression scenarios. Physical-board smoke testing has not been performed. The automatic latest-release lookup at `main/binaries` and the installed device version both report v4.4.1.1.
 
 ## MD5 checksums
 
@@ -30,4 +30,4 @@ Both board variants compile successfully. The feature was validated with 35 brow
 | ESP8266 | `3101498537440b44db2bb805a1386217` |
 | ESP32 | `86e4422d89d96794ed063116cfee294b` |
 
-Source commit: `f21fa4a2214dfdef9b6b2fdf99c79418905169e0`. Both CI builds and all pre-build tests passed. The workflow could not create its automatic binaries PR because GitHub Actions PR creation is disabled; the verified files are committed directly on Overview instead.
+Source commit: `f21fa4a2214dfdef9b6b2fdf99c79418905169e0`. Both CI builds and all pre-build tests passed. The verified binaries were committed on Overview and merged into main without rebuilding or changing their checksums.
