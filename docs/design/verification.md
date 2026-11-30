@@ -6,7 +6,7 @@ Verified on 2026-11-30 against base commit `29b1610`, using the actual firmware 
 | --- | --- |
 | ESP8266 compile | PASS; core 3.1.2, repository d1_mini FQBN/options |
 | ESP32-S3 compile | PASS; core 3.3.11, repository esp32s3 FQBN/options |
-| Actual firmware browser checks | PASS, 35/35 |
+| Actual firmware browser checks | PASS, 39/39 |
 | Rules regression scenarios | PASS, 48/48 |
 | JavaScript syntax | PASS, extracted scripts checked with `node --check` |
 | Topic classification generation | PASS, all 212 names and IDs match decoder tables |
@@ -39,3 +39,7 @@ Rules tests were run through the existing Ubuntu WSL installation from an ignore
 The firmware fixture covers main, extra and optional topics; type/level/search intersections; multiple type labels; no matches and reset; tab filter retention; hidden-row live updates; independent valve and mode states; defrost; unavailable zone sensors; absent DHW tank; stale data; device disconnection; initial no-data; failed snapshots; socket/JSON ordering races; unknown metadata and reconnect recovery. The fork update fixture verifies the requested dynamic sentence, the alternate installed-version message, the release link, and the fork README source without downloading or installing firmware.
 
 Keyboard navigation was exercised with Tab, ArrowDown and Space on the actual native filter controls. Saved screenshots show both panes in mobile and desktop layouts. The remaining target check is an authorized physical ESP8266/ESP32-S3 smoke test with real or captured heat pump traffic, including free heap and watchdog observation.
+
+## Zone actual revision (replacement v4.4.1.1)
+
+Overview now reads TOP56 Z1_Temp and TOP57 Z2_Temp instead of TOP36/TOP37. Zone actual follows the configured zone sensor; TOP42/TOP43 remain explicitly labeled water targets. The 39 browser checks include independent live updates and no fallback to water outlet readings. Existing topic acquisition and classification tables are unchanged. Replacement release binaries are built from the revised tagged source and receive new MD5 sums while keeping version v4.4.1.1.

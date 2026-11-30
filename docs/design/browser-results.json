@@ -1,6 +1,6 @@
 {
-  "passed": 35,
-  "total": 35,
+  "passed": 39,
+  "total": 39,
   "checks": [
     {
       "name": "Initial load makes one JSON request",
@@ -24,6 +24,22 @@
     },
     {
       "name": "Initial snapshot caches only Overview topics",
+      "pass": true
+    },
+    {
+      "name": "Zone 1 actual uses TOP56 rather than TOP36",
+      "pass": true
+    },
+    {
+      "name": "Zone 2 actual uses TOP57 rather than TOP37",
+      "pass": true
+    },
+    {
+      "name": "Water outlet updates cannot overwrite zone actual",
+      "pass": true
+    },
+    {
+      "name": "Zone actual receives live TOP56 updates",
       "pass": true
     },
     {
@@ -87,7 +103,7 @@
       "pass": true
     },
     {
-      "name": "Unavailable zone sensor shows a dash",
+      "name": "Unavailable zone sensor shows a dash without falling back to TOP37",
       "pass": true
     },
     {

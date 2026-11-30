@@ -6,7 +6,7 @@ For installers and service technicians: see the current hydraulic operating stat
 
 ## Layout contract
 
-Add Overview immediately after Heatpump; retain Heatpump as the initial tab. Reuse shared CSS and light/dark themes. English labels match the current firmware interface. Desktop target 1440×900, phone target 390×844. Four compact key values precede a schematic with outlet, target, return and reported three-way valve position. Three sections show actual/target pairs for zone 1 water, zone 2 water and the DHW tank. On phones sections stack vertically. No editing or write controls; service users inspect current state here.
+Add Overview immediately after Heatpump; retain Heatpump as the initial tab. Reuse shared CSS and light/dark themes. English labels match the current firmware interface. Desktop target 1440×900, phone target 390×844. Four compact key values precede a schematic with outlet, target, return and reported three-way valve position. Three sections show zone actual / water target pairs for zones 1 and 2, plus tank actual / target for DHW. On phones sections stack vertically. No editing or write controls; service users inspect current state here.
 
 Use text and CSS borders for the schematic, with direction labels as well as color. No animation, external fonts, graphics libraries, CDN, charts, history or new dependencies. The schematic is functional, not a reconstruction of actual pipework. Water actual/target values must never be confused with room temperatures or compensation offsets.
 
@@ -20,12 +20,12 @@ Use text and CSS borders for the schematic, with direction labels as well as col
 | Outlet / target / return | TOP6 Main_Outlet_Temp / TOP7 Main_Target_Temp / TOP5 Main_Inlet_Temp |
 | ΔT | Browser computes TOP6 minus TOP5, only when both values are valid |
 | Three-way valve | TOP20 ThreeWay_Valve_State |
-| Zone 1 water | TOP36 Z1_Water_Temp / TOP42 Z1_Water_Target_Temp |
-| Zone 2 water | TOP37 Z2_Water_Temp / TOP43 Z2_Water_Target_Temp |
+| Zone 1 actual / water target | TOP56 Z1_Temp / TOP42 Z1_Water_Target_Temp |
+| Zone 2 actual / water target | TOP57 Z2_Temp / TOP43 Z2_Water_Target_Temp |
 | DHW | TOP10 DHW_Temp / TOP9 DHW_Target_Temp |
 | Operating state | TOP0 Heatpump_State, TOP4 Operating_Mode_State, TOP26 Defrosting_State, TOP94 Zones_State |
 
-Decode enum meanings from existing tables. Do not infer valve position from operating mode; they can disagree during transitions. Zone activation is separate from sensor availability; an inactive zone may still have valid readings. Model-specific unavailable readings need the decoder's actual validity semantics, not an arbitrary temperature threshold. Avoid an instantaneous COP in the first version because power topic availability and accuracy differ by model.
+Decode enum meanings from existing tables. Do not infer valve position from operating mode; they can disagree during transitions. Zone activation is separate from sensor availability; an inactive zone may still have valid readings. Zone actual follows the configured zone sensor; water target remains a separate quantity. Overview uses TOP56/TOP57 without a fallback to TOP36/TOP37; the full topic table retains all four. Model-specific unavailable readings need the decoder's actual validity semantics, not an arbitrary temperature threshold. Avoid an instantaneous COP in the first version because power topic availability and accuracy differ by model.
 
 ## ESP implementation proposal
 

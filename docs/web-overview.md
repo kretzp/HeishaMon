@@ -8,10 +8,12 @@ Select **Overview**, beside **Heatpump**, for a read-only service view:
 
 - Compressor frequency, outside temperature, water flow and outlet/return temperature difference.
 - A functional hydraulic diagram showing outlet, target, return and the reported three-way valve position.
-- Actual and target water temperatures for zones 1 and 2, and actual and target DHW tank temperatures.
+- Configured zone actual temperatures for zones 1 and 2, their separately labeled water target temperatures, and actual and target DHW tank temperatures.
 - Reported operating mode, with Off and Defrosting states, and a separate data freshness message.
 
-Heatpump remains the initial tab. The diagram does not describe the installation's physical pipework. Zone selection, valve position and operating mode are separate reported states; a valve directed to the tank does not by itself prove that the compressor is heating DHW. The zone notes describe selection rather than inferred pump operation. Zone water temperatures are not room temperatures or compensation offsets.
+Heatpump remains the initial tab. The diagram does not describe the installation's physical pipework. Zone selection, valve position and operating mode are separate reported states; a valve directed to the tank does not by itself prove that the compressor is heating DHW. The zone notes describe selection rather than inferred pump operation.
+
+**ZONE ACTUAL** uses **TOP56 `Z1_Temp`** and **TOP57 `Z2_Temp`**, reflecting the configured zone sensor. These replace TOP36/TOP37 in Overview only. They are not labeled as water outlet temperatures or assumed to always be room temperatures. **WATER TARGET** still uses TOP42 `Z1_Water_Target_Temp` and TOP43 `Z2_Water_Target_Temp`. Zone actual and water target may refer to different physical quantities depending on sensor configuration, so their difference is not a control error. TOP36/TOP37 remain available in the Heatpump table, MQTT and JSON; there is no fallback to those topics if TOP56/TOP57 are unavailable.
 
 Missing topics, invalid numeric values, unknown enum descriptions and the decoder's -128 °C unavailable reading show a dash. Before the first complete main datagram, Overview and the main topic table show dashes instead of decoded startup zeros. The view cannot detect every model-specific missing sensor that the underlying protocol represents as an otherwise plausible value. Existing disabled topic groups can leave Overview fields unavailable; filters do not change those group settings.
 

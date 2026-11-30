@@ -13,6 +13,12 @@ async function runFirmwareChecks() {
   check('Overview shows decoded operating mode', document.getElementById('ov-mode').textContent === 'Heat');
   check('Temperature difference is calculated in the browser', document.getElementById('ov-delta').textContent === '5.0');
   check('Initial snapshot caches only Overview topics', Object.keys(hpValues).length === 18);
+  check('Zone 1 actual uses TOP56 rather than TOP36', document.querySelector('[data-ov="56"]').textContent === '21' && !hpValues[36]);
+  check('Zone 2 actual uses TOP57 rather than TOP37', document.querySelector('[data-ov="57"]').textContent === '20' && !hpValues[37]);
+  deviceSocket.receive({data:{heishavalues:{topic:'TOP36',value:45,description:'°C'}}}); renderOverview();
+  check('Water outlet updates cannot overwrite zone actual', document.querySelector('[data-ov="56"]').textContent === '21');
+  deviceSocket.receive({data:{heishavalues:{topic:'TOP56',value:22,description:'°C'}}}); renderOverview();
+  check('Zone actual receives live TOP56 updates', document.querySelector('[data-ov="56"]').textContent === '22');
 
   openTable('Heatpump');
   const search = document.getElementById('hpSearch');
@@ -47,8 +53,8 @@ async function runFirmwareChecks() {
   check('Defrost takes precedence over operating mode', document.getElementById('ov-mode').textContent === 'Defrosting');
   deviceSocket.receive({data:{heishavalues:{topic:'TOP20',value:1,description:'DHW'}}}); renderOverview();
   check('Valve state is reported independently of mode', document.getElementById('ov-valve').textContent === 'Domestic hot water');
-  deviceSocket.receive({data:{heishavalues:{topic:'TOP37',value:-128,description:'°C'}}}); renderOverview();
-  check('Unavailable zone sensor shows a dash', document.querySelector('[data-ov="37"]').textContent === '—');
+  deviceSocket.receive({data:{heishavalues:{topic:'TOP57',value:-128,description:'°C'}}}); renderOverview();
+  check('Unavailable zone sensor shows a dash without falling back to TOP37', document.querySelector('[data-ov="57"]').textContent === '—' && document.getElementById('ov-zone2').textContent === 'Zone sensor unavailable');
   deviceSocket.receive({data:{heishavalues:{topic:'TOP100',value:0,description:'Not installed'}}}); renderOverview();
   check('Tank not installed suppresses tank temperatures', document.querySelector('[data-ov="10"]').textContent === '—' && document.getElementById('ov-dhw').textContent === 'Tank not installed');
   hpStatus({age:120,timeout:60}); renderOverview();

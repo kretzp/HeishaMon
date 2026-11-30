@@ -13,8 +13,8 @@
     "loading": {"status": "pass", "evidence": "Stable Overview placeholders and loading status; initial table has a loading row. Verified dashes before first main datagram."},
     "empty": {"status": "pass", "evidence": "No-datagram snapshot displays dashes and heat pump connection guidance; unmatched literal search shows a reset/change-filters message."},
     "error": {"status": "pass", "evidence": "Simulated fetch failure displays reload guidance and preserves prior values. Device disconnection and stale heat pump data produce distinct messages."},
-    "partial": {"status": "pass", "evidence": "Simulated unavailable zone sensor (-128) produces a dash. Tank-not-installed suppresses DHW readings. Other available values remain visible."},
-    "success": {"status": "pass", "evidence": "35 browser checks passed; all 212 main/extra/optional rows classified; combined filters, reset, hidden-row live updates, independent valve state, defrost, snapshot races and reconnect recovery exercised. Fork release text, source URL and link verified in the actual update-page script."},
+    "partial": {"status": "pass", "evidence": "Simulated unavailable TOP57 zone sensor (-128) produces a dash with no fallback to TOP37. Zone actual readings use TOP56/TOP57 and retain separate water target labels. Tank-not-installed suppresses DHW readings. Other available values remain visible."},
+    "success": {"status": "pass", "evidence": "39 browser checks passed; all 212 main/extra/optional rows classified; combined filters, reset, hidden-row live updates, independent valve state, defrost, snapshot races and reconnect recovery exercised. Fork release text, source URL and link verified in the actual update-page script."},
     "permission": {"status": "not-applicable", "reason": "New Overview and filter controls are read-only and introduce no authentication or command action. Existing firmware update permissions are unchanged."}
   },
   "renderedEvidence": [
