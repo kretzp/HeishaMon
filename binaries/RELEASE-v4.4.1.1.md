@@ -30,7 +30,9 @@ The replacement Overview was validated with 39 browser checks, including indepen
 
 | Board | MD5 |
 | --- | --- |
-| ESP8266 | `3101498537440b44db2bb805a1386217` |
-| ESP32 | `86e4422d89d96794ed063116cfee294b` |
+| ESP8266 | `3f9d1fe45fbea91f2a87c28d72584838` |
+| ESP32 | `1c08422099d1dfca63a99a67de0404c1` |
 
 The v4.4.1.1 tag identifies the replacement source. The release assets and the versioned files under binaries/ are byte-identical; their current MD5 sums are listed above.
+
+Replacement CI source commit: `25baf9befd32714e25a95ea8bdd30cc8e204507d`. Both board builds and all pre-build tests passed in [run 46518175924](https://github.com/kretzp/HeishaMon/actions/runs/46518175924). Its optional automatic binaries-PR step failed because the old release-binaries branch already exists; the verified files are committed directly on main. The final tag includes the packaged binaries without rebuilding the identical firmware sources.
