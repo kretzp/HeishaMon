@@ -1,0 +1,22 @@
+{
+  "contract": "overview-concept.md",
+  "targetViewports": ["390x844", "1440x900"],
+  "responsive": {"status": "pass", "evidence": "Inspected browser screenshots at desktop width and emulated 390x844; mobile cards stack; document width equals viewport width."},
+  "accessibility": {"status": "untested", "evidence": "Native labeled select, semantic headings, visible focus CSS and 44px buttons inspected. Full keyboard and contrast audit remains outstanding."},
+  "contentStates": {
+    "loading": {"status": "pass", "evidence": "Scenario selector produces loading message and dashes."},
+    "empty": {"status": "pass", "evidence": "No-data scenario explains missing heat pump connection; values are dashes."},
+    "error": {"status": "pass", "evidence": "Disconnected scenario preserves values and marks them stale with recovery guidance."},
+    "partial": {"status": "pass", "evidence": "Zone 2 scenario replaces only zone 2 readings with dashes and explanatory text."},
+    "success": {"status": "pass", "evidence": "Heating, DHW and defrost scenarios render values and operating state; tab return and theme switch exercised."},
+    "permission": {"status": "not-applicable", "reason": "Read-only local proposal with no device actions or authentication boundary."}
+  },
+  "renderedEvidence": [],
+  "heatpumpFilterReview": {
+    "dataset": "19 representative topics; proposed classifications only",
+    "checks": ["All 19 topics visible after reset", "Type Target value matches 5 topics, including topics with multiple type labels", "Target value AND Basic matches 2 topics", "Case-insensitive DHW search combined with both filters matches 1 topic", "Literal unmatched search returns 0 topics with recovery guidance", "Reset restores all topics", "Search with spaces matches names with underscores", "Switching between Overview and Heatpump preserves filters"],
+    "rendering": "Inspected 390x844 light and 1440x900 dark layouts inline; no horizontal page overflow. Increased mobile select width after review to avoid clipped option text.",
+    "overview": "Original Overview markup and scenario behavior retained; both panes selectable."
+  },
+  "limitations": ["Screenshots inspected inline. Saving screenshot artifacts was refused by the browser tool workspace-path check.", "ECC finish gate is incomplete: no saved screenshot artifacts and full accessibility audit outstanding.", "Demo data only; no firmware builds or physical ESP measurements."]
+}

@@ -899,8 +899,8 @@ function startWebsockets(){
     oWebsocket=new WebSocket('ws://'+location.host+'/ws');
   }
   if(oWebsocket){
-    oWebsocket.onopen=function(){bConnected=true;};
-    oWebsocket.onclose=function(){bConnected=false;attemptReconnect();};
+    oWebsocket.onopen=function(){var reconnect=hpSocketOpened;hpSocketOpened=true;bConnected=true;hpConnection(true);if(reconnect||hpError)refreshTable();};
+    oWebsocket.onclose=function(){bConnected=false;hpConnection(false);attemptReconnect();};
     oWebsocket.onerror=function(e){console.log('WS error:',e);};
     oWebsocket.onmessage=function(evt){
       lastActivityTime=Date.now();
@@ -922,8 +922,11 @@ function startWebsockets(){
             updStat('uptime',j.data.stats.uptime);
             updStat('rules',j.data.stats.rules);
           } else if(j.data.heishavalues){
+            hpLive(j.data.heishavalues);
             updCell(j.data.heishavalues.topic+'-Value',j.data.heishavalues.value);
             updCell(j.data.heishavalues.topic+'-Description',j.data.heishavalues.description);
+          } else if(j.data.heatpump){
+            hpStatus(j.data.heatpump);
           } else if(j.data.dallasvalues){
             var dID=j.data.dallasvalues.sensorID;
             if(j.data.dallasvalues.value!==undefined)updCell('SensorID-'+dID+'-Temperature',j.data.dallasvalues.value);
@@ -1010,7 +1013,9 @@ function updStat(id,val){
 
 function updCell(id,val){
   var el=document.getElementById(id);
+  val=val==null?'—':String(val);
   if(el&&el.textContent!==val){
+    if(el.closest('tr[hidden]')){el.textContent=val;return;}
     el.classList.remove('update-effect');
     void el.offsetWidth;
     el.textContent=val;
@@ -1066,6 +1071,8 @@ function openTable(name){
   if(target)target.classList.add('active');
   var tabs=document.querySelectorAll('.tabnav button');
   tabs.forEach(function(b){b.classList.toggle('active',b.dataset.tab===name);});
+  tabs.forEach(function(b){if(b.dataset.tab===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(name==='Overview')renderOverview();
 }
 </script>
 )====";
@@ -1073,6 +1080,7 @@ function openTable(name){
 static const char refreshJS[] FLASHPROG = R"====(
 <script>
 var isEditing=false;
+var refreshingTable=false;
 document.body.onload=function(){
   openTable('Heatpump');
   document.getElementById('cli').value='';
@@ -1211,22 +1219,16 @@ function toggleGpio(pin,on){
   fetch('/gpio?pin='+pin+'&value='+(on?1:0)).catch(function(){});
 }
 async function refreshTable(){
+  if(refreshingTable||isEditing)return;
+  refreshingTable=true;
+  hpLoading=true;
+  var statusRevision=hpStatusRevision;
   try{
-    if(isEditing)return;
     var res=await fetch('/json');
+    if(!res.ok)throw new Error('HTTP '+res.status);
     var d=await res.json();
-    if(d&&d.heatpump&&Array.isArray(d.heatpump)){
-      var tb=document.getElementById('heishavalues');tb.innerHTML='';
-      d.heatpump.forEach(function(item){tb.appendChild(buildRow(item,'Topic'));});
-    }
-    if(d&&d['heatpump extra']&&Array.isArray(d['heatpump extra'])){
-      var tb=document.getElementById('heishavalues');
-      d['heatpump extra'].forEach(function(item){tb.appendChild(buildRow(item,'Topic'));});
-    }
-    if(d&&d['heatpump optional']&&Array.isArray(d['heatpump optional'])){
-      var tb=document.getElementById('heishavalues');
-      d['heatpump optional'].forEach(function(item){tb.appendChild(buildRow(item,'Topic'));});
-    }
+    if(!d||!Array.isArray(d.heatpump)||!d.heatpumpStatus)throw new Error('Incomplete heat pump response');
+    hpSnapshot(d,statusRevision);
     renderDallasTable(d);
     renderGpioTable(d);
     if(d&&d.s0&&Array.isArray(d.s0)){
@@ -1254,17 +1256,19 @@ async function refreshTable(){
         tb.appendChild(row);
       }}
     }
-  } catch(e){console.error(e);}
+  } catch(e){console.error(e);hpLoading=false;hpError=true;hpText('hpMeta','Could not load values. Reload to retry.');if(!hpRows.length)document.getElementById('heishavalues').textContent='Could not load values. Reload to retry.';hpSchedule();}
+  finally{refreshingTable=false;}
 }
 function buildRow(item,idKey){
   var row=document.createElement('tr');
   var topic=item[idKey];
-  for(var k in item){if(Object.hasOwn(item,k)){
+  ['Topic','Name','Value','Description'].forEach(function(k){
     var cell=document.createElement('td');
     cell.id=topic+'-'+k;
+    if(k==='Name')cell.dataset.name='';
     cell.textContent=item[k];
     row.appendChild(cell);
-  }}
+  });
   return row;
 }
 </script>
@@ -1386,6 +1390,7 @@ static const char webBodyRootStatusListenOnly[] FLASHPROG = R"====(
 static const char webTabnavOpen[] FLASHPROG = R"====(
 <nav class='tabnav'>
   <button class='tabnav-btn active' data-tab='Heatpump' onclick="openTable('Heatpump')">Heatpump</button>
+  <button class='tabnav-btn' data-tab='Overview' onclick="openTable('Overview')">Overview</button>
 )====";
 static const char webBodyRootDallasTab[] FLASHPROG = R"====(
 <button class='tabnav-btn' data-tab='Dallas' onclick="openTable('Dallas')">Dallas 1-Wire</button>
@@ -1411,11 +1416,19 @@ static const char webBodyRootHeatpumpValues[] FLASHPROG = R"====(
 <div id='Heatpump' class='tab-pane active'>
 <div class='panel'>
   <div class='panel-header'><h3>Heatpump Values</h3><span class='panel-meta' id='hpMeta'>Live</span></div>
+  <div class='hp-filters' role='search' aria-label='Filter heat pump topics'>
+    <label>Search<input id='hpSearch' type='search' placeholder='Topic ID or name' autocomplete='off'></label>
+    <label>Type<select id='hpType'><option value=''>All types</option><option value='1'>Actual value</option><option value='2'>Target value</option><option value='4'>Parameter</option></select></label>
+    <label>Level<select id='hpLevel'><option value=''>All levels</option><option value='1'>Basic</option><option value='2'>Advanced</option><option value='3'>Expert</option></select></label>
+    <button class='btn btn-ghost' style='min-height:44px' onclick='resetHeatpump()'>Reset filters</button><output id='hpCount' aria-live='polite'></output>
+  </div>
   <table><thead><tr>
     <th>Topic</th><th>Name</th><th>Value</th><th>Description</th>
   </tr></thead><tbody id='heishavalues'>
     <tr><td colspan='4' style='color:var(--text-muted);padding:24px;text-align:center'>Loading…</td></tr>
   </tbody></table>
+  <p id='hpNoMatch' class='hp-note' role='status' hidden>No matching topics. Change or reset the filters.</p>
+  <p class='hp-note'>Labels describe reported values, not write permissions. Filters only change what you see.</p>
 </div></div>
 )====";
 
@@ -2555,7 +2568,8 @@ function getCursorPosition() {
 // ─────────────────────────────────────────────────────────────────────────────
 // FIRMWARE PAGE
 // ─────────────────────────────────────────────────────────────────────────────
-static const char showFirmwarePage[] FLASHPROG = R"====(
+static const char showFirmwarePage[] FLASHPROG =
+    R"====(
 <script>
 function getMD5(){
   var fn=document.getElementById('firmware').value;
@@ -2592,7 +2606,7 @@ function uploadFile(){
 }
 // The browser gets the release from GitHub and uploads it like a file from disk: the HeishaMon itself never
 // connects to GitHub. The README and the binaries are added to the repository together by the release.
-var fwBase='https://raw.githubusercontent.com/heishamon/HeishaMon/main/binaries/';
+var fwBase='https://raw.githubusercontent.com/kretzp/HeishaMon/main/binaries/';
 var fwLatest='';
 function fwGet(path,type){
   return fetch(fwBase+path,{cache:'no-store'}).then(function(r){
@@ -2608,9 +2622,9 @@ function checkLatest(){
     fwLatest=m[1];
     var cur=document.getElementById('sideVersion').textContent.trim();
     if(cur==fwLatest){
-      el.innerText='This HeishaMon runs the latest release ('+fwLatest+').';
+      el.innerText='This Heishamon runs on a fork by kretzp ('+fwLatest+').';
     }else{
-      el.innerText='The latest release is '+fwLatest+', this HeishaMon runs '+cur+'.';
+      el.innerText='This Heishamon runs on a fork by kretzp ('+fwLatest+'). Installed version: '+cur+'.';
       document.getElementById('installbutton').innerText='Download & install '+fwLatest;
       document.getElementById('installbutton').style.display='';
     }
@@ -2638,28 +2652,28 @@ function installLatest(){
 window.addEventListener('load',checkLatest);
 )===="
 #ifdef ESP32
-R"====(var fwDir='model-type-large/',fwFile='HeishaMon.ino.esp32-';
+    R"====(var fwDir='model-type-large/',fwFile='HeishaMon.ino.esp32-';
 )===="
 #else
-R"====(var fwDir='model-type-small/',fwFile='HeishaMon.ino.d1-';
+    R"====(var fwDir='model-type-small/',fwFile='HeishaMon.ino.d1-';
 )===="
 #endif
-R"====(</script>
+    R"====(</script>
 <div class='firmware-container'>
   <div class='firmware-info'>
 )===="
 #ifdef ESP32
-R"====(    <strong>Board:</strong> HeishaMon Large (ESP32)<br>
+    R"====(    <strong>Board:</strong> HeishaMon Large (ESP32)<br>
     Download the <strong>HeishaMon large</strong> binary from the
-    <a href='https://github.com/heishamon/HeishaMon/tree/main/binaries' target='_blank'>releases page</a>.
+    <a href='https://github.com/kretzp/HeishaMon/tree/main/binaries' target='_blank' rel='noopener noreferrer'>releases page</a>.
 )===="
 #else
-R"====(    <strong>Board:</strong> HeishaMon Small (ESP8266)<br>
+    R"====(    <strong>Board:</strong> HeishaMon Small (ESP8266)<br>
     Download the <strong>HeishaMon small</strong> binary from the
-    <a href='https://github.com/heishamon/HeishaMon/tree/main/binaries' target='_blank'>releases page</a>.
+    <a href='https://github.com/kretzp/HeishaMon/tree/main/binaries' target='_blank' rel='noopener noreferrer'>releases page</a>.
 )===="
 #endif
-R"====(  </div>
+    R"====(  </div>
   <div class='panel' style='margin-bottom:20px'>
     <div class='panel-header'><h3>Latest Release</h3></div>
     <div style='padding:24px'>

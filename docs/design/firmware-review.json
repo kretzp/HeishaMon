@@ -1,0 +1,27 @@
+{
+  "contract": "Implemented read-only Overview and Heatpump filters, following overview-concept.md and ../web-overview.md. English copy, shared light/dark theme, no UI dependencies or additional polling. Targets: 390x844 and 1440x900.",
+  "targetViewports": ["390x844", "1440x900"],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Inspected native labeled search/select controls and semantic headings. Actual keyboard Tab moved from search to Type, ArrowDown filtered to 87 actual-value topics, and Space activated Reset to restore all 212 rows. Focus outlines are visible; controls are at least 44px tall. Primary text contrast exceeds 15:1 and secondary text exceeds 4.7:1 on both surface themes. Active root tab text uses darker light-theme and lighter dark-theme blue; direction and state labels supplement color. Overview has no animation; the new table has a prefers-reduced-motion rule for inherited update highlights."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Rendered actual firmware assets at emulated 390x844 and 1440x900. No horizontal document overflow in either pane. Mobile metrics use two columns, hydraulic/zone sections stack, selects remain readable, long topic names wrap, and the existing four table columns remain available."
+  },
+  "contentStates": {
+    "loading": {"status": "pass", "evidence": "Stable Overview placeholders and loading status; initial table has a loading row. Verified dashes before first main datagram."},
+    "empty": {"status": "pass", "evidence": "No-datagram snapshot displays dashes and heat pump connection guidance; unmatched literal search shows a reset/change-filters message."},
+    "error": {"status": "pass", "evidence": "Simulated fetch failure displays reload guidance and preserves prior values. Device disconnection and stale heat pump data produce distinct messages."},
+    "partial": {"status": "pass", "evidence": "Simulated unavailable zone sensor (-128) produces a dash. Tank-not-installed suppresses DHW readings. Other available values remain visible."},
+    "success": {"status": "pass", "evidence": "35 browser checks passed; all 212 main/extra/optional rows classified; combined filters, reset, hidden-row live updates, independent valve state, defrost, snapshot races and reconnect recovery exercised. Fork release text, source URL and link verified in the actual update-page script."},
+    "permission": {"status": "not-applicable", "reason": "New Overview and filter controls are read-only and introduce no authentication or command action. Existing firmware update permissions are unchanged."}
+  },
+  "renderedEvidence": [
+    {"viewport": "390x844", "artifact": "evidence/firmware-mobile-overview.png", "observation": "Actual firmware Overview: two metric columns, stacked hydraulic layout and zones, readable values and freshness message."},
+    {"viewport": "390x844", "artifact": "evidence/firmware-mobile-heatpump.png", "observation": "Actual firmware Heatpump: stacked filter controls, labels below topic names, full four-column table and 212-topic count."},
+    {"viewport": "1440x900", "artifact": "evidence/firmware-desktop-overview.png", "observation": "Actual firmware Overview in dark theme: four metrics, horizontal functional diagram and three zone/DHW sections."},
+    {"viewport": "1440x900", "artifact": "evidence/firmware-desktop-heatpump.png", "observation": "Actual firmware Heatpump in dark theme: single filter row and topic labels, with visible search focus."}
+  ],
+  "limitations": ["Transport was mocked in the browser fixture; no physical ESP was flashed or measured under load.", "The repository-wide pre-commit run reports existing whitespace/formatting violations. Unrelated auto-format changes were restored; new files and changed C/C++ lines were formatted separately."]
+}

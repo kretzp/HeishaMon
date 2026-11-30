@@ -9,6 +9,8 @@ pio
 .pioenvs
 tests/modbus/build
 .cache
+.build/
+tests/web/build/
 build_output
 firmware.map
 firmware.asm

@@ -8,6 +8,13 @@ void websocket_write_all(char *data, uint16_t data_len);
 unsigned long lastalldatatime = 0;
 unsigned long lastallextradatatime = 0;
 unsigned long lastalloptdatatime = 0;
+static unsigned long heatpumpDataMillis = 0;
+static bool heatpumpDataReceived = false;
+
+long heatpumpDataAge() {
+  return heatpumpDataReceived ? (long)((millis() - heatpumpDataMillis) / 1000UL)
+                              : -1;
+}
 
 String getRawByte(byte input) {
   return String(input);
@@ -362,6 +369,8 @@ static const char *modeDescription(const char **desc, int value) {
 }
 
 void decode_heatpump_data(char* data, char* actData, PubSubClient &mqtt_client, void (*log_message)(char*), char* mqtt_topic_base, unsigned int updateAllTime) {
+  heatpumpDataMillis = millis();
+  heatpumpDataReceived = true;
   bool updateTime = false;
   bool updateTopic[NUMBER_OF_TOPICS] = { false };
 

@@ -1,0 +1,694 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HeishaMon · Overview proposal</title>
+<style>
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LIGHT MODE (DEFAULT)
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg-base:#f8f9fa;
+  --bg-surface:#ffffff;
+  --bg-elevated:#f1f3f5;
+  --bg-hover:#e9ecef;
+  --border:#dee2e6;
+  --border-focus:#3a7bd5;
+  --text-primary:#212529;
+  --text-secondary:#495057;
+  --text-muted:#6c757d;
+  --accent:#3a7bd5;
+  --accent-glow:rgba(58,123,213,0.15);
+  --accent-hover:#5a9be8;
+  --red:#dc3545;
+  --red-glow:rgba(220,53,69,0.15);
+  --green:#28a745;
+  --green-glow:rgba(40,167,69,0.15);
+  --orange:#fd7e14;
+  --switch-track:#c3c9d1;
+  --radius:8px;
+  --radius-sm:5px;
+  --radius-lg:12px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DARK MODE
+   ═══════════════════════════════════════════════════════════════════════ */
+html.dark-mode {
+  --bg-base:#0f1117;
+  --bg-surface:#161922;
+  --bg-elevated:#1e2230;
+  --bg-hover:#262b3a;
+  --border:#2a3040;
+  --border-focus:#3a7bd5;
+  --text-primary:#eef0f4;
+  --text-secondary:#7b8597;
+  --text-muted:#7b8597;
+  --accent:#3a7bd5;
+  --accent-glow:rgba(58,123,213,0.25);
+  --accent-hover:#5a9be8;
+  --red:#e74c5e;
+  --red-glow:rgba(231,76,94,0.25);
+  --green:#2ecc94;
+  --green-glow:rgba(46,204,148,0.2);
+  --orange:#f0a500;
+  --switch-track:#3a4257;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   BASE STYLES (remain unchanged)
+   ═══════════════════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Sora',sans-serif;
+  background:var(--bg-base);
+  color:var(--text-primary);
+  min-height:100vh;
+  line-height:1.5;
+  transition:background 0.3s, color 0.3s;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--bg-surface);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+  height:56px;
+  position:sticky;
+  top:0;z-index:100;
+}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-logo{
+  font-family:'JetBrains Mono',monospace;
+  font-size:18px;font-weight:500;
+  color:var(--accent);
+  letter-spacing:-0.5px;
+  text-decoration:none;
+}
+.topbar-logo span{color:var(--text-secondary);font-weight:400}
+.topbar-desc{
+  color:var(--text-secondary);font-size:14px;
+  padding-left:16px;border-left:1px solid var(--border);
+  max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hamburger{
+  background:none;border:none;
+  color:var(--text-secondary);
+  font-size:20px;cursor:pointer;
+  padding:6px;border-radius:var(--radius-sm);
+  transition:background .2s,color .2s;
+}
+.hamburger:hover{background:var(--bg-elevated);color:var(--text-primary)}
+.sidemenu{
+  position:fixed;top:0;left:-240px;width:240px;height:100%;
+  background:var(--bg-surface);
+  border-right:1px solid var(--border);
+  z-index:200;
+  transition:left .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+.sidemenu.open{left:0}
+.sidemenu-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.45);z-index:199;
+}
+.sidemenu-overlay.open{display:block}
+.sidemenu-header{
+  padding:24px 20px 16px;
+  border-bottom:1px solid var(--border);
+}
+.sidemenu-header h2{
+  font-family:'JetBrains Mono',monospace;
+  font-size:15px;color:var(--accent);font-weight:500;
+}
+.sidemenu-header p{font-size:11px;color:var(--text-muted);margin-top:2px}
+.sidemenu-nav{padding:8px 12px;flex:1}
+.sidemenu-nav a{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;
+  color:var(--text-secondary);
+  text-decoration:none;border-radius:var(--radius);
+  font-size:13px;font-weight:400;
+  transition:background .18s,color .18s;
+  margin-bottom:2px;
+}
+.sidemenu-nav a:hover{background:var(--bg-elevated);color:var(--text-primary)}
+.sidemenu-nav a.danger{color:var(--red)}
+.sidemenu-nav a.danger:hover{background:var(--red-glow)}
+.sidemenu-nav a[aria-current="page"]{color:var(--accent);background:var(--accent-glow)}
+.sidemenu-nav .nav-icon{width:16px;text-align:center;opacity:.7}
+.sidemenu-footer{
+  padding:16px 20px;
+  border-top:1px solid var(--border);
+  font-size:11px;color:var(--text-muted);
+}
+.sidemenu-footer a{color:var(--accent);text-decoration:none}
+.sidemenu-footer a:hover{text-decoration:underline}
+.tabnav{
+  display:flex;gap:4px;
+  padding:12px 24px 0;
+  background:var(--bg-base);
+  flex-wrap:wrap;
+}
+.tabnav button{
+  background:none;border:none;
+  color:var(--text-muted);
+  font-family:'Sora',sans-serif;
+  font-size:14px;font-weight:500;
+  padding:10px 20px;
+  border-radius:var(--radius-sm) var(--radius-sm) 0 0;
+  cursor:pointer;
+  transition:color .2s,background .2s;
+  letter-spacing:.3px;text-transform:uppercase;
+  position:relative;
+}
+.tabnav button::after{
+  content:'';position:absolute;
+  bottom:0;left:16px;right:16px;height:2px;
+  background:transparent;
+  border-radius:1px;
+  transition:background .25s;
+}
+.tabnav button:hover{color:var(--text-secondary);background:var(--bg-elevated)}
+.tabnav button.active{color:var(--accent)}
+.tabnav button.active::after{background:var(--accent)}
+.main-content{padding:20px 24px 40px}
+.statusbar{
+  display:flex;flex-wrap:wrap;gap:12px;
+  margin-bottom:20px;
+}
+.status-chip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg-surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:6px 14px;
+  font-size:12px;color:var(--text-secondary);
+}
+.status-chip .chip-label{color:var(--text-muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+.status-chip .chip-value{color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500}
+.status-chip.listen-only{border-color:var(--orange);background:rgba(240,165,0,.08)}
+.status-chip.listen-only .chip-value{color:var(--orange)}
+.status-chip.rules-active {background:linear-gradient(135deg,rgba(33,150,243,0.08),rgba(33,150,243,0.12));border-color:rgba(33,150,243,0.2);}
+.status-chip.rules-active .chip-value {color:#2196F3;font-weight:600;}
+.status-chip.rules-inactive {background:linear-gradient(135deg,rgba(158,158,158,0.05),rgba(158,158,158,0.08));border-color:rgba(158,158,158,0.15);}
+.status-chip.rules-inactive .chip-value {color:#9e9e9e;font-weight:500;}
+.status-dot{width:8px;height:8px;border-radius:50%;margin-right:8px;transition:background 0.3s;}
+.status-dot.excellent{background:#2ecc94;}
+.status-dot.good{background:#3a7bd5;}
+.status-dot.fair{background:#f0a500;}
+.status-dot.poor{background:#e74c5e;}
+.status-dot.disconnected{background:#6b7280;}
+.panel{
+  background:var(--bg-surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+}
+.panel-header{
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.panel-header h3{font-size:13px;font-weight:500;color:var(--text-primary);letter-spacing:.2px}
+.panel-header .panel-meta{font-size:11px;color:var(--text-muted)}
+table{
+  width:100%;border-collapse:collapse;
+  font-size:12.5px;
+}
+thead th{
+  text-align:left;
+  padding:10px 16px;
+  color:var(--text-muted);
+  font-size:10.5px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.7px;
+  background:var(--bg-base);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:56px;
+}
+tbody tr{
+  border-bottom:1px solid rgba(42,48,64,.5);
+  transition:background .15s;
+}
+tbody tr:hover{background:var(--bg-elevated)}
+tbody tr:last-child{border-bottom:none}
+tbody td{
+  padding:9px 16px;
+  color:var(--text-secondary);
+}
+tbody td:first-child{color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.update-effect{
+  animation:flash-update 1.2s ease-out;
+}
+@keyframes flash-update {
+  0% {color: var(--accent);text-shadow: 0 0 10px var(--accent-glow), 0 0 24px var(--accent-glow);transform: scale(1.08);}
+  50% {transform: scale(1);}:
+  100% {color: var(--text-secondary);text-shadow: none;}
+}
+#cli{
+  width:100%;
+  background:#0a0c0f;
+  color:#6ee7b7;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;
+  resize:none;  /* Changed from vertical to none since we're auto-sizing */
+  outline:none;
+  line-height:1.6;
+}
+
+#cli:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-glow)}
+
+.console-toggle-compact {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.console-toggle-label-compact {
+  font-size:11px;
+  color:var(--text-muted);
+  font-weight:400;
+  text-transform:uppercase;
+  letter-spacing:0.3px;
+}
+.theme-switch-compact {
+  display:inline-block;
+  position:relative;
+  width:32px;
+  height:18px;
+}
+.theme-switch-compact input {
+  opacity:0;
+  width:0;
+  height:0;
+}
+.theme-slider-compact {
+  position:absolute;
+  cursor:pointer;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:var(--switch-track);
+  border:1px solid var(--border);
+  transition:0.3s;
+  border-radius:18px;
+}
+.theme-slider-compact:before {
+  position:absolute;
+  content:"";
+  height:14px;
+  width:14px;
+  left:2px;
+  bottom:2px;
+  background:white;
+  transition:0.3s;
+  border-radius:50%;
+}
+input:checked + .theme-slider-compact {
+  background:var(--accent);
+  border-color:var(--accent);
+}
+input:checked + .theme-slider-compact:before {
+  transform:translateX(14px);
+}
+input:disabled + .theme-slider-compact {
+  opacity:0.4;
+  cursor:not-allowed;
+}
+
+.alias-edit{
+  outline:none;
+  border:1px solid transparent;
+  border-radius:var(--radius-sm);
+  padding:3px 6px;
+  min-width:80px;
+  font-size:12.5px;
+  color:var(--text-secondary);
+  background:transparent;
+  transition:border-color .2s,background .2s;
+}
+.alias-edit:hover,.alias-edit:focus{
+  border-color:var(--border);
+  background:var(--bg-elevated);
+}
+.alias-edit:focus{border-color:var(--border-focus);box-shadow:0 0 0 2px var(--accent-glow)}
+.offset-edit{
+  width:64px;
+  padding:3px 6px;
+  font-size:12.5px;
+  color:var(--text-secondary);
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+}
+.offset-edit:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 2px var(--accent-glow)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.settings-grid{
+  display:grid;
+  gap:0;
+}
+.setting-row{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  align-items:center;
+  padding:12px 20px;
+  border-bottom:1px solid rgba(42,48,64,.4);
+  gap:16px;
+}
+@media(max-width:480px){
+  .setting-row{grid-template-columns:1fr}
+  .setting-label{text-align:left}
+}
+.setting-row:last-child{border-bottom:none}
+.setting-row:hover{background:rgba(30,34,48,.4)}
+.setting-label{
+  font-size:12.5px;
+  color:var(--text-secondary);
+  text-align:right;
+  font-weight:400;
+}
+.setting-input{
+  background:var(--bg-base);
+  border:1px solid var(--border);
+  color:var(--text-primary);
+  font-family:'Sora',sans-serif;
+  font-size:12.5px;
+  padding:7px 10px;
+  border-radius:var(--radius-sm);
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  width:100%;max-width:320px;
+}
+.setting-input:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-glow)}
+.setting-input[type=password]{letter-spacing:2px}
+select.setting-input{appearance:auto}
+.setting-hint{font-size:11px;color:var(--text-muted);margin-left:8px}
+.setting-desc{grid-column:-2/-1;font-size:11px;color:var(--text-muted);margin-top:-10px;line-height:1.5}
+.setting-row .checkbox-wrap{display:flex;align-items:center;gap:8px}
+.checkbox-wrap input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+.radio-group{display:flex;gap:16px;flex-wrap:wrap}
+.radio-group label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);cursor:pointer}
+.radio-group input[type=radio]{accent-color:var(--accent)}
+.section-divider{
+  padding:10px 20px 4px;
+  font-size:10.5px;font-weight:600;
+  color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:.8px;
+  background:var(--bg-base);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 20px;
+  border-radius:var(--radius-sm);
+  font-family:'Sora',sans-serif;
+  font-size:12.5px;font-weight:500;
+  cursor:pointer;border:none;
+  transition:background .2s,box-shadow .2s,transform .1s;
+  text-decoration:none;
+  letter-spacing:.3px;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover);box-shadow:0 4px 14px var(--accent-glow)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#d63a4d;box-shadow:0 4px 14px var(--red-glow)}
+.btn-ghost{
+  background:transparent;
+  color:var(--text-secondary);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover{background:var(--bg-elevated);color:var(--text-primary)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.form-actions{padding:20px;display:flex;gap:12px;align-items:center}
+.loading-overlay{
+  display:flex;align-items:center;justify-content:center;
+  padding:60px 20px;
+  color:var(--text-muted);
+  font-size:13px;
+}
+.spinner{
+  width:20px;height:20px;
+  border:2px solid var(--border);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  margin-right:10px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.firmware-container{max-width:620px;margin:0 auto;padding:40px 24px}
+.firmware-warning{
+  background:rgba(231,76,94,.08);
+  border:1px solid rgba(231,76,94,.25);
+  border-radius:var(--radius);
+  padding:14px 18px;
+  font-size:12px;
+  color:var(--red);
+  margin-top:20px;line-height:1.6;
+}
+.firmware-warning strong{color:var(--text-primary)}
+.firmware-info{
+  background:rgba(58,123,213,.08);
+  border:1px solid rgba(58,123,213,.25);
+  border-radius:var(--radius);
+  padding:16px 20px;
+  font-size:12.5px;
+  color:var(--text-secondary);
+  margin-bottom:20px;line-height:1.8;
+}
+.firmware-info strong{color:var(--text-primary)}
+.firmware-info a{color:var(--accent)}
+progress{
+  width:100%;height:6px;
+  appearance:none;
+  border-radius:3px;
+  background:var(--bg-elevated);
+  margin-top:12px;
+  overflow:hidden;
+}
+progress::-webkit-progress-bar{background:var(--bg-elevated);border-radius:3px}
+progress::-webkit-progress-value{background:var(--accent);border-radius:3px;transition:width .2s}
+#status{font-size:12px;color:var(--text-muted);margin-top:8px;min-height:18px}
+.file-input-wrap{position:relative;margin-top:12px}
+.file-input-wrap input[type=file]{
+  font-size:12px;color:var(--text-secondary);
+  font-family:'Sora',sans-serif;
+}
+.rules-editor{background:#0f1117;color:#e4e7eb;padding:12px;border:1px solid #2d3748;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.5;min-height:400px;white-space:pre;overflow:auto;}
+.rules-editor:focus{outline:none;border-color:#3a7bd5;}
+.keyword{color:#c792ea;}
+.operator{color:#89ddff;}
+.number{color:#f78c6c;}
+.string{color:#c3e88d;}
+.comment{color:#546e7a;font-style:italic;}
+.variable{color:#82aaff;}
+.function{color:#ffcb6b;}
+.at-param{color:#f07178;}
+.percent-param{color:#c3e88d;}
+.question-param{color:#89ddff;}
+.ds18b20{color:#ff5370;}
+.rules-error{border:2px solid #e74c5e!important;box-shadow:0 0 0 3px rgba(231,76,94,0.2)!important;}
+.rules-valid{border:2px solid #2ecc94!important;box-shadow:0 0 0 3px rgba(46,204,148,0.2)!important;}
+.validation-feedback{margin-top:8px;padding:10px 14px;border-radius:6px;font-size:13px;line-height:1.4;}
+.validation-feedback.error{background:rgba(231,76,94,0.1);border:1px solid #e74c5e;color:#ff9999;}
+.validation-feedback.success{background:rgba(46,204,148,0.1);border:1px solid #2ecc94;color:#6ee7b7;}
+.validation-feedback.warning{background:rgba(240,165,0,0.1);border:1px solid #f0a500;color:#ffd54f;}
+.line-numbers{background:#0a0c10;color:#4a5568;padding:12px 8px;border:1px solid #2d3748;border-right:none;border-radius:6px 0 0 6px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.5;text-align:right;user-select:none;min-width:40px;white-space:pre;}
+.rules-editor{flex:1;background:#0f1117;color:#e4e7eb;padding:12px;border:1px solid #2d3748;border-radius:0 6px 6px 0;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.5;min-height:400px;white-space:pre;overflow:auto;}
+.msg-box{
+  max-width:520px;margin:80px auto;text-align:center;
+  padding:48px 32px;
+  background:var(--bg-surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+}
+.msg-box h2{font-size:18px;color:var(--text-primary);margin-bottom:10px;font-weight:500}
+.msg-box p{font-size:13px;color:var(--text-muted);line-height:1.7}
+.msg-box.warning h2{color:var(--orange)}
+.msg-box.danger h2{color:var(--red)}
+.msg-box.success h2{color:var(--green)}
+@media(max-width:600px){
+  .setting-row{grid-template-columns:1fr;gap:4px}
+  .setting-label{text-align:left}
+  .tabnav{padding:10px 12px 0;gap:2px}
+  .tabnav button{padding:9px 14px;font-size:13px}
+  .main-content{padding:16px 12px 32px}
+  .topbar{padding:0 12px}
+  thead th,tbody td{padding:8px 10px;font-size:11.5px}
+  .panel-header {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:8px;
+  }
+  .panel-header > div {
+    flex-wrap:wrap;
+  }
+}
+select#wifi_ssid_select{
+  display:none;
+  background:var(--bg-base);
+  border:1px solid var(--border);
+  color:var(--text-primary);
+  font-family:'Sora',sans-serif;
+  font-size:12px;
+  padding:7px 10px;
+  border-radius:var(--radius-sm);
+  max-width:320px;width:100%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DARK MODE TOGGLE SWITCH
+   ═══════════════════════════════════════════════════════════════════════ */
+.theme-toggle {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 12px;
+  margin:8px 12px;
+  background:var(--bg-elevated);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+}
+.theme-toggle-label {
+  font-size:13px;
+  color:var(--text-secondary);
+  font-weight:400;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.theme-toggle-label .nav-icon {
+  width:16px;
+  text-align:center;
+  opacity:0.7;
+}
+.theme-switch {
+  position:relative;
+  width:44px;
+  height:24px;
+}
+.theme-switch input {
+  opacity:0;
+  width:0;
+  height:0;
+}
+.theme-slider {
+  position:absolute;
+  cursor:pointer;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:var(--border);
+  transition:0.3s;
+  border-radius:24px;
+}
+.theme-slider:before {
+  position:absolute;
+  content:"";
+  height:18px;
+  width:18px;
+  left:3px;
+  bottom:3px;
+  background:white;
+  transition:0.3s;
+  border-radius:50%;
+}
+input:checked + .theme-slider {
+  background:var(--accent);
+}
+input:checked + .theme-slider:before {
+  transform:translateX(20px);
+}
+
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DARK MODE SPECIFIC OVERRIDES
+   ═══════════════════════════════════════════════════════════════════════ */
+html.dark-mode #cli {
+  background:#0a0c0f;
+  color:#6ee7b7;
+}
+
+html.dark-mode .rules-editor {
+  background:#0f1117;
+  color:#e4e7eb;
+  border-color:#2d3748;
+}
+
+html.dark-mode .line-numbers {
+  background:#0a0c10;
+  color:#4a5568;
+  border-color:#2d3748;
+}
+
+</style>
+
+<style>
+body{font-family:system-ui,sans-serif;transition:none}.topbar-logo{font-family:monospace}.main-content{max-width:1180px;margin:auto;padding:20px}.tabnav{overflow-x:auto}.tabnav button{white-space:nowrap;min-height:44px}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0}.toolbar h1{font-size:21px;margin-right:auto}.muted{color:var(--text-secondary);font-size:13px}.badge{background:var(--green-glow);color:var(--text-primary);padding:5px 10px;border-radius:5px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric,.hydraulics,.zone{border:1px solid var(--border);border-radius:8px;background:var(--bg-surface);padding:18px}.metric strong{display:block;font-size:28px;font-weight:600}.metric small{font-size:14px;font-weight:400}.metric span{font-size:13px;color:var(--text-secondary)}.hydraulics{margin-top:16px}.section-title{font-size:15px;margin-bottom:16px}.flow{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:20px;align-items:center}.machine{border:2px solid var(--border);border-radius:7px;padding:20px;text-align:center}.machine strong{display:block;font-size:20px}.pipe{padding:9px 0;border-bottom:3px solid var(--orange);display:flex;justify-content:space-between;gap:8px}.pipe.return{border-color:var(--accent);margin-top:14px}.pipe strong{white-space:nowrap}.valve{border-left:3px solid var(--orange);padding:14px}.valve b{display:block}.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.zone h2{font-size:15px;margin-bottom:16px}.pair{display:flex;gap:24px}.pair strong{font-size:25px;display:block}.pair span{font-size:12px;color:var(--text-secondary)}.zone p{margin-top:14px;font-size:13px;color:var(--text-secondary)}.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);padding:10px 0}.prototype{padding:12px 24px;background:var(--bg-elevated);border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}select,button{font:inherit}select,.theme{background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);padding:8px;border-radius:5px;min-height:44px}button{cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.message{padding:12px;background:var(--bg-elevated);border-left:3px solid var(--accent);margin-bottom:14px}.hidden{display:none!important}.inactive{opacity:.7}.other{padding:30px 0}a{color:var(--accent)}
+@media(max-width:650px){.main-content{padding:12px}.metrics{grid-template-columns:repeat(2,1fr)}.zones{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:12px}.machine{padding:12px}.valve{padding:10px}.topbar-desc{display:none}.metric{padding:12px}.metric strong{font-size:25px}.pair{gap:40px}.prototype{padding:10px 12px}.pipe.return{margin-top:8px}}
+</style><style>
+.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}.filters label{display:flex;flex-direction:column;gap:5px;font-size:13px}.filters label:first-child{flex:1;min-width:180px}.filters input{font:inherit;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:5px;padding:10px;min-height:44px;width:100%}.filters output{align-self:center;font-size:13px;color:var(--text-primary);white-space:nowrap}.topic-table{border:1px solid var(--border);border-radius:8px;overflow:hidden}.topic-table table{width:100%;margin:0;table-layout:fixed}.topic-table caption{text-align:left;padding:12px;background:var(--bg-surface)}.topic-table th:first-child{width:85px}.topic-table th:last-child{width:150px}.topic-table th,.topic-table td{padding:12px;text-align:left;vertical-align:top}.topic-name{overflow-wrap:anywhere;display:block}.topic-labels{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.topic-label{font-size:11px;padding:2px 6px;border:1px solid var(--border);border-radius:4px;color:var(--text-primary);background:var(--bg-elevated)}.level-label{background:var(--accent-glow)}.filter-help{padding:12px 0}tr[hidden]{display:none}
+@media(max-width:650px){.filters label:first-child{flex-basis:100%}.filters label{flex:1 1 40%;min-width:0}.filters select{width:100%}.topic-table th:first-child{width:62px}.topic-table th:last-child{width:84px}.topic-table th,.topic-table td{padding:10px 6px;font-size:12px}.topic-label{font-size:11px}.filters output{margin-left:auto}}
+</style>
+<body><div class="prototype"><b>Layout proposal · Demo values</b><label>Scenario <select id="scenario"><option value="heating">Heating</option><option value="dhw">Hot water</option><option value="defrost">Defrosting</option><option value="partial">Zone 2 unavailable</option><option value="loading">Loading</option><option value="empty">No heat pump data</option><option value="error">Connection lost</option></select></label><button class="theme" id="theme">Dark / light</button></div>
+<header class="topbar"><a class="topbar-logo" href="#">Heisha<span>Mon</span></a><span class="topbar-desc">Panasonic Aquarea</span><span class="muted">Device interface</span></header>
+<main class="main-content"><div class="statusbar"><span class="status-chip">WiFi <b>92 %</b></span><span class="status-chip">Memory <b>68 %</b></span><span class="status-chip">Correct <b>100 %</b></span><span class="status-chip">Uptime <b>2d 04h</b></span></div>
+<nav class="tabnav" aria-label="Device pages"><button data-pane="heatpump">Heatpump</button><button data-pane="overview" class="active" aria-current="page">Overview</button><button data-pane="dallas">Dallas 1-Wire</button><button data-pane="console">Console</button></nav>
+<section id="overview"><div class="toolbar"><h1>Overview</h1><span class="badge" id="mode">Heating · Zone 1 + 2</span><span class="muted" id="fresh">Data received just now</span></div><div class="message hidden" id="message" role="status"></div>
+<div class="metrics"><div class="metric"><span>Compressor</span><strong><i data-value="freq">38</i> <small>Hz</small></strong><span>Inverter frequency</span></div><div class="metric"><span>Outside</span><strong><i data-value="outside">4.0</i> <small>°C</small></strong><span>Outdoor sensor</span></div><div class="metric"><span>Water flow</span><strong><i data-value="flow">17.8</i> <small>L/min</small></strong><span>Pump flow rate</span></div><div class="metric"><span>ΔT water</span><strong><i data-value="delta">5.0</i> <small>K</small></strong><span>Outlet − return</span></div></div>
+<section class="hydraulics" aria-label="Simplified hydraulic overview"><h2 class="section-title">Heat pump → water circuit</h2><div class="flow"><div class="machine"><span class="muted">HEAT PUMP</span><strong id="machineState">Heating</strong><span class="muted">Current operating state</span></div><div><div class="pipe"><span>Outlet →</span><strong><i data-value="outlet">32.0</i> °C</strong></div><p class="muted">Target <b><i data-value="target">34.0</i> °C</b></p><div class="pipe return"><span>← Return</span><strong><i data-value="return">27.0</i> °C</strong></div></div><div class="valve"><span class="muted">3-WAY VALVE</span><b id="valve">Space heating</b><span class="muted">Reported valve state</span></div></div></section>
+<div class="zones"><section class="zone"><h2>Heating circuit 1</h2><div class="pair"><div><span>WATER ACTUAL</span><strong><i data-value="z1">31.0</i> °C</strong></div><div><span>WATER TARGET</span><strong><i data-value="z1target">34.0</i> °C</strong></div></div><p id="z1note">Active zone</p></section><section class="zone" id="zone2"><h2>Heating circuit 2</h2><div class="pair"><div><span>WATER ACTUAL</span><strong><i data-value="z2">29.0</i> °C</strong></div><div><span>WATER TARGET</span><strong><i data-value="z2target">30.0</i> °C</strong></div></div><p id="z2note">Active zone</p></section><section class="zone"><h2>Domestic hot water</h2><div class="pair"><div><span>TANK ACTUAL</span><strong><i data-value="dhw">46.0</i> °C</strong></div><div><span>TANK TARGET</span><strong><i data-value="dhwtarget">50.0</i> °C</strong></div></div><p id="dhwnote">No tank charging</p></section></div><footer class="foot"><span>Read-only · Reported values from the heat pump</span><span>Diagram shows function, not installation piping.</span></footer></section>
+<section id="heatpump" class="hidden"><div class="toolbar"><h1>Heatpump</h1><span class="muted">Representative demo topics</span></div>
+<form id="filters" class="filters" role="search" aria-label="Filter heat pump topics">
+<label>Search<input id="search" type="search" placeholder="Topic ID or name" autocomplete="off"></label>
+<label>Type<select id="type"><option value="">All types</option><option value="actual">Actual value</option><option value="target">Target value</option><option value="parameter">Parameter</option></select></label>
+<label>Level<select id="level"><option value="">All levels</option><option value="basic">Basic</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></label>
+<button type="reset" class="theme">Reset filters</button><output id="count" aria-live="polite"></output></form>
+<div class="topic-table"><table><caption class="muted">Reported values · Filters only change what you see</caption><thead><tr><th scope="col">Topic</th><th scope="col">Name / labels</th><th scope="col">Value</th></tr></thead><tbody id="topics"></tbody></table></div>
+<p id="noTopics" class="message hidden" role="status">No matching topics. Change or reset the filters.</p><p class="muted filter-help">Types: actual = measurement or reported state; target = reported setpoint; parameter = configuration. Levels are exact matches.</p></section>
+<section class="other hidden" id="other"><h1 id="otherTitle"></h1><p>This page is outside the layout proposal.</p><button class="theme" onclick="showPane('overview')">Back to Overview</button></section>
+</main><script>
+const values={freq:'38',outside:'4.0',flow:'17.8',delta:'5.0',outlet:'32.0',target:'34.0',return:'27.0',z1:'31.0',z1target:'34.0',z2:'29.0',z2target:'30.0',dhw:'46.0',dhwtarget:'50.0'};
+document.querySelectorAll('i').forEach(e=>e.style.fontStyle='normal');
+function showPane(p){['overview','heatpump'].forEach(id=>document.getElementById(id).classList.toggle('hidden',p!==id));document.getElementById('other').classList.toggle('hidden',['overview','heatpump'].includes(p));document.getElementById('otherTitle').textContent=p;document.querySelectorAll('[data-pane]').forEach(b=>{b.classList.toggle('active',b.dataset.pane===p);if(b.dataset.pane===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>showPane(b.dataset.pane));
+document.getElementById('theme').onclick=()=>document.documentElement.classList.toggle('dark-mode');
+document.getElementById('scenario').onchange=function(){let s=this.value;let missing=['empty','loading'].includes(s);let v={...values};if(s==='dhw')Object.assign(v,{freq:'52',outlet:'53.0',target:'55.0',return:'48.0',dhw:'48.0'});if(s==='defrost')Object.assign(v,{freq:'62',outlet:'24.0',return:'28.0',delta:'−4.0'});if(s==='partial'){v.z2=v.z2target='—'}document.querySelectorAll('[data-value]').forEach(e=>e.textContent=missing?'—':v[e.dataset.value]);document.getElementById('zone2').classList.toggle('inactive',s==='partial');document.getElementById('z2note').textContent=s==='partial'?'Sensor unavailable / zone not installed':'Active zone';let mode=s==='dhw'?'Domestic hot water':s==='defrost'?'Defrosting':missing?'Waiting for data':'Heating · Zone 1 + 2';document.getElementById('mode').textContent=mode;document.getElementById('machineState').textContent=mode;document.getElementById('valve').textContent=missing?'—':s==='dhw'?'Domestic hot water':'Space heating';document.getElementById('dhwnote').textContent=s==='dhw'?'Tank charging':'No tank charging';document.getElementById('fresh').textContent=s==='error'?'Last received 35 seconds ago':missing?'No data received':'Data received just now';let msg={loading:'Loading heat pump values…',empty:'No heat pump data received. Check the heat pump connection.',error:'Connection lost. Values are stale. Check the device connection, then reload.',partial:'Zone 2 values are unavailable. Other values remain visible.'}[s];document.getElementById('message').textContent=msg||'';document.getElementById('message').classList.toggle('hidden',!msg)};
+// Representative classifications are a proposal, not a complete firmware catalog.
+// A topic may have multiple type bits; its level has exactly one value.
+const topicData=[
+['TOP0','Heatpump_State','On','actual','basic'],
+['TOP1','Pump_Flow','17.8 L/min','actual','basic'],
+['TOP4','Operating_Mode_State','Heat','actual parameter','basic'],
+['TOP5','Main_Inlet_Temp','27.0 °C','actual','basic'],
+['TOP6','Main_Outlet_Temp','32.0 °C','actual','basic'],
+['TOP7','Main_Target_Temp','34.0 °C','target','basic'],
+['TOP8','Compressor_Freq','38 Hz','actual','basic'],
+['TOP9','DHW_Target_Temp','50.0 °C','target parameter','basic'],
+['TOP10','DHW_Temp','46.0 °C','actual','basic'],
+['TOP14','Outside_Temp','4.0 °C','actual','basic'],
+['TOP20','ThreeWay_Valve_State','Space heating','actual','advanced'],
+['TOP26','Defrosting_State','Off','actual','advanced'],
+['TOP27','Z1_Heat_Request_Temp','0 K (shift)','target parameter','advanced'],
+['TOP36','Z1_Water_Temp','31.0 °C','actual','advanced'],
+['TOP37','Z2_Water_Temp','29.0 °C','actual','advanced'],
+['TOP42','Z1_Water_Target_Temp','34.0 °C','target','advanced'],
+['TOP43','Z2_Water_Target_Temp','30.0 °C','target','advanced'],
+['TOP94','Zones_State','Zone 1 + 2','actual parameter','advanced'],
+['TOP21','Outside_Pipe_Temp','−1.0 °C','actual','expert']];
+const typeNames={actual:'Actual value',target:'Target value',parameter:'Parameter'};
+topicData.sort((a,b)=>Number(a[0].slice(3))-Number(b[0].slice(3)));
+const topicRows=topicData.map(t=>{let row=document.createElement('tr');let id=document.createElement('td');id.textContent=t[0];let name=document.createElement('td');let title=document.createElement('span');title.className='topic-name';title.textContent=t[1];name.appendChild(title);let labels=document.createElement('div');labels.className='topic-labels';t[3].split(' ').forEach(type=>{let badge=document.createElement('span');badge.className='topic-label';badge.textContent=typeNames[type];labels.appendChild(badge)});let level=document.createElement('span');level.className='topic-label level-label';level.textContent=t[4][0].toUpperCase()+t[4].slice(1);labels.appendChild(level);name.appendChild(labels);let value=document.createElement('td');value.textContent=t[2];row.append(id,name,value);document.getElementById('topics').appendChild(row);return {row,search:(t[0]+' '+t[1]+' '+t[1].replaceAll('_',' ')).toLowerCase(),types:t[3].split(' '),level:t[4]}});
+function filterTopics(){let q=document.getElementById('search').value.trim().toLowerCase();let type=document.getElementById('type').value;let level=document.getElementById('level').value;let count=0;topicRows.forEach(t=>{let visible=t.search.includes(q)&&(!type||t.types.includes(type))&&(!level||t.level===level);t.row.hidden=!visible;if(visible)count++});document.getElementById('count').textContent=count+' / '+topicRows.length+' topics';document.getElementById('noTopics').classList.toggle('hidden',count!==0)}
+document.getElementById('filters').onsubmit=e=>e.preventDefault();
+document.getElementById('filters').oninput=filterTopics;
+document.getElementById('filters').onchange=filterTopics;
+document.getElementById('filters').onreset=()=>{document.getElementById('search').value='';document.getElementById('type').value='';document.getElementById('level').value='';filterTopics()};
+filterTopics();
+</script></body></html>

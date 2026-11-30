@@ -17,6 +17,8 @@ Latest release is available [here](https://github.com/Egyras/HeishaMon/releases)
 
 
 # Using the software
+
+The web interface includes a read-only **Overview** tab with key heat pump values and a simplified hydraulic diagram. The **Heatpump** table supports topic search, type/level labels and browser-side filters on both ESP8266 and ESP32-S3. See [Overview and topic filters](docs/web-overview.md) for usage, data freshness and maintenance details.
 HeishaMon is able to communicate with the Panasonic Aquarea H, J, K, L and M series. [Confirmed by users types of HP you can find here](HeatPumpType.md) \
 If you want to compile this image yourself be sure to use the mentioned libraries and support for a filesystem on the esp8266 so select the correct flash option in arduino ide for that.
 

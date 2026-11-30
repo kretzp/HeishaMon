@@ -1,0 +1,146 @@
+{
+  "passed": 35,
+  "total": 35,
+  "checks": [
+    {
+      "name": "Initial load makes one JSON request",
+      "pass": true
+    },
+    {
+      "name": "Main, extra and optional rows are present",
+      "pass": true
+    },
+    {
+      "name": "All current topics have classification metadata",
+      "pass": true
+    },
+    {
+      "name": "Overview shows decoded operating mode",
+      "pass": true
+    },
+    {
+      "name": "Temperature difference is calculated in the browser",
+      "pass": true
+    },
+    {
+      "name": "Initial snapshot caches only Overview topics",
+      "pass": true
+    },
+    {
+      "name": "Case-insensitive search accepts spaces for underscores",
+      "pass": true
+    },
+    {
+      "name": "Search finds the correct topic",
+      "pass": true
+    },
+    {
+      "name": "Search, type and level combine with AND",
+      "pass": true
+    },
+    {
+      "name": "No-match message appears",
+      "pass": true
+    },
+    {
+      "name": "Search text is literal, not a regular expression",
+      "pass": true
+    },
+    {
+      "name": "Reset restores all rows and controls",
+      "pass": true
+    },
+    {
+      "name": "Extra topics are searchable",
+      "pass": true
+    },
+    {
+      "name": "Optional topics are searchable",
+      "pass": true
+    },
+    {
+      "name": "A multi-type topic matches Parameter",
+      "pass": true
+    },
+    {
+      "name": "Filters survive tab switches",
+      "pass": true
+    },
+    {
+      "name": "Hidden table rows receive live values",
+      "pass": true
+    },
+    {
+      "name": "Overview uses values received while hidden",
+      "pass": true
+    },
+    {
+      "name": "Filtering and tab changes make no requests",
+      "pass": true
+    },
+    {
+      "name": "Defrost takes precedence over operating mode",
+      "pass": true
+    },
+    {
+      "name": "Valve state is reported independently of mode",
+      "pass": true
+    },
+    {
+      "name": "Unavailable zone sensor shows a dash",
+      "pass": true
+    },
+    {
+      "name": "Tank not installed suppresses tank temperatures",
+      "pass": true
+    },
+    {
+      "name": "Stale pump data is detected with an open socket",
+      "pass": true
+    },
+    {
+      "name": "Device disconnection is distinct from pump staleness",
+      "pass": true
+    },
+    {
+      "name": "Newer socket values survive an in-flight JSON snapshot",
+      "pass": true
+    },
+    {
+      "name": "Newer freshness survives an older JSON snapshot",
+      "pass": true
+    },
+    {
+      "name": "HTTP failure displays recovery guidance",
+      "pass": true
+    },
+    {
+      "name": "HTTP failure preserves existing values",
+      "pass": true
+    },
+    {
+      "name": "Successful reload clears the error state",
+      "pass": true
+    },
+    {
+      "name": "Before first datagram Overview values are dashes",
+      "pass": true
+    },
+    {
+      "name": "Before first datagram table values are dashes",
+      "pass": true
+    },
+    {
+      "name": "Before first datagram explains the connection check",
+      "pass": true
+    },
+    {
+      "name": "Unknown metadata never hides a topic by default",
+      "pass": true
+    },
+    {
+      "name": "Reconnect reloads one snapshot",
+      "pass": true
+    }
+  ]
+}

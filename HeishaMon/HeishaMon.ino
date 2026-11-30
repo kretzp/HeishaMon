@@ -2419,7 +2419,13 @@ void loop() {
     free(getuptime);    
 #endif
     
-    websocket_write_all(log_msg, strlen(log_msg));        
+    websocket_write_all(log_msg, strlen(log_msg));
+
+    // A small status message also advances freshness when no topic has changed.
+    snprintf_P(log_msg, sizeof(log_msg),
+               PSTR("{\"data\":{\"heatpump\":{\"age\":%ld,\"timeout\":%lu}}}"),
+               heatpumpDataAge(), max(60UL, 3UL * heishamonSettings.waitTime));
+    websocket_write_all(log_msg, strlen(log_msg));
 
 #ifdef ESP8266
     //get new data

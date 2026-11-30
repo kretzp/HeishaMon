@@ -5,6 +5,8 @@
 #define MQTT_RETAIN_VALUES 1
 
 void resetlastalldatatime();
+// Seconds since the last complete main datagram, or -1 before first reception.
+long heatpumpDataAge();
 void websocket_write_all(char *data, uint16_t data_len);
 
 

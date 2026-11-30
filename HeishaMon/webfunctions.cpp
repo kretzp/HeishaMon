@@ -1,8 +1,11 @@
 #include "webfunctions.h"
+#include "commands.h"
 #include "decode.h"
 #include "version.h"
+
 #include "htmlcode.h"
-#include "commands.h"
+#include "webOverview.h"
+#include "webTopicMetadata.h"
 #ifdef ESP32
 #include "HeishaModbusServer.h"
 #endif
@@ -1224,10 +1227,14 @@ int handleRoot(struct webserver_t *client, float readpercentage, int mqttReconne
         webserver_send_content_P(client, webBodyEndDiv, strlen_P(webBodyEndDiv));
       } break;
     case 2: {
-        webserver_send_content_P(client, webBodyRootHeatpumpValues, strlen_P(webBodyRootHeatpumpValues));
-        if (heishamonSettings->use_1wire) {
-          webserver_send_content_P(client, webBodyRootDallasValues, strlen_P(webBodyRootDallasValues));
-        }
+      webserver_send_content_P(client, overviewCSS, strlen_P(overviewCSS));
+      webserver_send_content_P(client, overviewBody, strlen_P(overviewBody));
+      webserver_send_content_P(client, webBodyRootHeatpumpValues,
+                               strlen_P(webBodyRootHeatpumpValues));
+      if (heishamonSettings->use_1wire) {
+        webserver_send_content_P(client, webBodyRootDallasValues,
+                                 strlen_P(webBodyRootDallasValues));
+      }
         if (heishamonSettings->opentherm) {
           webserver_send_content_P(client, webBodyRootOpenthermValues, strlen_P(webBodyRootOpenthermValues));
         }        
@@ -1245,8 +1252,12 @@ int handleRoot(struct webserver_t *client, float readpercentage, int mqttReconne
         webserver_send_content_P(client, menuJS, strlen_P(menuJS));
       } break;
     case 5: {
-        webserver_send_content_P(client, refreshJS, strlen_P(refreshJS));
-        webserver_send_content_P(client, consoleTogglesJS, strlen_P(consoleTogglesJS));
+      webserver_send_content_P(client, topicMetadataJS,
+                               strlen_P(topicMetadataJS));
+      webserver_send_content_P(client, overviewJS, strlen_P(overviewJS));
+      webserver_send_content_P(client, refreshJS, strlen_P(refreshJS));
+      webserver_send_content_P(client, consoleTogglesJS,
+                               strlen_P(consoleTogglesJS));
 
       } break;
     case 6: {
@@ -1525,6 +1536,12 @@ int handleJsonOutput(struct webserver_t *client, char* actData, char* actDataExt
     client->content--; // The webserver also increases by 1
   } else if (client->content == (NUMBER_OF_TOPICS + extraTopics + numOptTopics + 1)) {
     webserver_send_content_P(client, PSTR("]"), 1);
+    char status[96];
+    int statusLength = snprintf_P(
+        status, sizeof(status),
+        PSTR(",\"heatpumpStatus\":{\"age\":%ld,\"timeout\":%lu}"),
+        heatpumpDataAge(), max(60UL, 3UL * heishamonSettings->waitTime));
+    webserver_send_content(client, status, statusLength);
     if (heishamonSettings->use_1wire) {
       webserver_send_content_P(client, PSTR(",\"1wire\":"), 9);
       dallasJsonOutput(client);
